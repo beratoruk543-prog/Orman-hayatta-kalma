@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#193322">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Orman Hayatta Kalma: Genişletilmiş</title>
 <style>
 :root{--panel:#15291feF;--line:#ffffff40;--gold:#f1d77a}
@@ -19,8 +17,11 @@ canvas{display:block;width:100vw;height:100dvh;background:#70aa58}
 #stick{width:122px;height:122px;border-radius:50%;background:#14281e77;border:2px solid #ffffff88;position:relative;pointer-events:auto;touch-action:none;flex:none}
 #knob{position:absolute;width:50px;height:50px;border-radius:50%;background:#eee6d4dd;border:2px solid #334b32;left:34px;top:34px}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(61px,72px));gap:6px;pointer-events:auto}
-button{border:1px solid #ffffff88;border-radius:13px;background:#203d2deF;color:white;font-weight:750;font-size:11px;min-height:48px;padding:5px;touch-action:manipulation;box-shadow:0 2px 5px #0003}
-button:active{background:#638b4d;transform:scale(.98)}
+button{border:2px solid #d8c49a;border-radius:12px;background:linear-gradient(180deg,#527b45,#294b32);color:#fff;font-weight:850;font-size:11px;min-height:49px;padding:6px;touch-action:manipulation;box-shadow:0 3px 0 #172b1d,0 5px 9px #0005;text-shadow:1px 2px #152718}
+button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:translateY(2px);box-shadow:0 1px 0 #172b1d}
+.actions{grid-template-columns:repeat(2,minmax(76px,92px));gap:8px}
+#stick{background:radial-gradient(circle,#42684c99,#10251acc);border:3px solid #d8c49a;box-shadow:inset 0 0 12px #0008,0 3px 8px #0005}
+#knob{background:linear-gradient(145deg,#fff3d6,#b7a57f);border:3px solid #5c4b32;box-shadow:0 2px 5px #0007}
 #menu,#pause{position:fixed;inset:0;background:#09140ddc;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .card{background:#203b2b;border:1px solid #ffffff55;border-radius:18px;padding:18px;max-width:430px;width:100%;text-align:center;max-height:92dvh;overflow:auto}
 .card h1{margin:0 0 7px;font-size:24px}.card p{font-size:13px;line-height:1.45;color:#e1eadc}
@@ -29,6 +30,8 @@ button:active{background:#638b4d;transform:scale(.98)}
 .sheet{background:#203b2b;border:1px solid #ffffff66;border-radius:16px;padding:14px;width:min(94vw,390px);max-height:86dvh;overflow:auto}
 .sheet h3{margin:0 0 8px}.sheet button{width:100%;margin:4px 0;text-align:left;padding:9px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.craftgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:9px auto;max-width:210px}
+.craftcell{min-height:48px;border-radius:6px;background:linear-gradient(145deg,#8b6b45,#60452e);border:2px solid #c6a77a;font-size:20px;padding:0}
 .small{opacity:.8;font-size:11px;line-height:1.4}.bar{height:7px;background:#512d2d;border-radius:9px;overflow:hidden;margin-top:3px}.fill{height:100%;background:#79c96b;width:100%}
 #topbuttons{position:fixed;right:8px;top:90px;display:flex;flex-direction:column;gap:5px}
 #topbuttons button{min-height:35px;padding:5px 9px}
@@ -45,15 +48,15 @@ button:active{background:#638b4d;transform:scale(.98)}
 <div id="controls">
  <div id="stick"><div id="knob"></div></div>
  <div class="actions">
-  <button id="gather">✋ TOPLA</button><button id="attack">⚔️ SALDIR</button>
-  <button id="eat">🍎 YE</button><button id="craftBtn">🛠 ÜRET</button>
+  <button id="gather">✋ TOPLA</button><button id="attack">⚔️ SALDIR / KIR</button>
+  <button id="eat">🍎 YE</button><button id="craftBtn">🎒 ENVANTER / ÜRET</button>
   <button id="build">🏠 İNŞA</button><button id="sleep">🌙 DİNLEN</button>
  </div>
 </div>
 <div id="menu"><div class="card">
  <h1>🌲 Orman Hayatta Kalma</h1>
- <p><b>Genişletilmiş sürüm</b><br>Kaynak topla, alet üret, barınak kur, hayvanları avla ve geceleri zombilere karşı hayatta kal.</p>
- <p>Joystick: hareket · TOPLA: yakındaki kaynağı al · SALDIR: yakındaki düşmana vur.<br>Gündüz kaynak topla, gece dikkatli ol!</p>
+ <p><b>Geliştirilmiş sürüm</b><br>Kaynak topla, alet üret, barınak kur, hayvanları avla ve geceleri zombilere karşı hayatta kal.</p>
+ <p>Joystick: hareket · TOPLA: yerdeki kaynakları al · SALDIR / KIR: ağaç ve taşları parçala, yakındaki canlılara vur.<br>Gündüz kaynak topla, gece dikkatli ol!</p>
  <button id="newGame">YENİ OYUN</button><button id="continueGame">KAYDI DEVAM ETTİR</button>
  <div class="small">Oyun ilerlemesi bu tarayıcıda otomatik kaydedilir.</div>
  </div></div>
@@ -65,42 +68,55 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
 function resize(){W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const world={w:2600,h:2100},player={x:1300,y:1050,r:12,speed:175,dirX:1,dirY:0};
-let objects=[],animals=[],zombies=[],deco=[],buildings=[],wood=0,stone=0,berries=0,meat=0,planks=0,health=100,hunger=100,axe=false,pick=false,sword=false,day=1,clock=0,started=false,paused=false,dead=false,last=performance.now(),msgTimer=0,attackCooldown=0,spawnTimer=0;
+let objects=[],animals=[],zombies=[],deco=[],buildings=[],drops=[],wood=0,stone=0,berries=0,meat=0,arrows=0,planks=0,health=100,hunger=100,axe=false,pick=false,sword=false,bow=false,day=1,clock=0,started=false,paused=false,dead=false,last=performance.now(),msgTimer=0,attackCooldown=0,spawnTimer=0;
 const $=id=>document.getElementById(id),rand=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function say(s){$('message').textContent=s;msgTimer=3.1}
 function makeWorld(){
- objects=[];animals=[];zombies=[];deco=[];buildings=[];
+ objects=[];animals=[];zombies=[];deco=[];buildings=[];drops=[];
  for(let i=0;i<410;i++){let t=['tree','tree','tree','rock','bush'][Math.floor(Math.random()*5)];objects.push({type:t,x:rand(35,world.w-35),y:rand(35,world.h-35),alive:true})}
  for(let i=0;i<22;i++)animals.push({type:Math.random()<.55?'deer':'rabbit',x:rand(80,world.w-80),y:rand(80,world.h-80),alive:true,move:rand(0,6.2),speed:rand(25,55)});
  for(let i=0;i<600;i++)deco.push({x:rand(0,world.w),y:rand(0,world.h),r:rand(1,2.7)});
 }
-function reset(){player.x=world.w/2;player.y=world.h/2;wood=stone=berries=meat=planks=0;health=hunger=100;axe=pick=sword=false;day=1;clock=0;dead=false;paused=false;buildings=[];makeWorld();started=true;$('menu').style.display='none';$('pause').style.display='none';say('Yeni macera başladı! Gündüz kaynak topla.');ui();save()}
+function reset(){player.x=world.w/2;player.y=world.h/2;wood=stone=berries=meat=arrows=planks=0;health=hunger=100;axe=pick=sword=bow=false;drops=[];day=1;clock=0;dead=false;paused=false;buildings=[];makeWorld();started=true;$('menu').style.display='none';$('pause').style.display='none';say('Yeni macera başladı! Gündüz kaynak topla.');ui();save()}
 function ui(){
  $('stats').innerHTML=`❤️ ${Math.ceil(health)} <div class="bar"><div class="fill" style="width:${health}%"></div></div>🍗 ${Math.ceil(hunger)} <div class="bar"><div class="fill" style="width:${hunger}%"></div></div><span>📅 Gün ${day} · ${isNight()?'Gece':'Gündüz'}</span>`;
- $('inventory').innerHTML=`🪵 ${wood} · 🪨 ${stone}<br>🫐 ${berries} · 🥩 ${meat}<br>🪓 ${axe?'✓':'—'} ⛏ ${pick?'✓':'—'} ⚔️ ${sword?'✓':'—'}`;
+ $('inventory').innerHTML=`🪵 ${wood} · 🪨 ${stone}<br>🫐 ${berries} · 🥩 ${meat} · 🏹 ${arrows}<br>🪓 ${axe?'✓':'—'} ⛏ ${pick?'✓':'—'} 🏹 ${bow?'✓':'—'}`;
 }
 function isNight(){return clock%180>115}
 function nearest(list,range){let best=null,d=range;for(const o of list){if(!o.alive)continue;let n=dist(player,o);if(n<d){d=n;best=o}}return best}
 function gather(){
- let o=nearest(objects,66);
- if(o){if(o.type==='tree'){let n=axe?5:2;wood+=n;o.alive=false;say(`${n} odun topladın.`)}
- else if(o.type==='rock'){let n=pick?4:1;stone+=n;o.alive=false;say(`${n} taş topladın.`)}
- else{berries+=3;o.alive=false;say('3 yemiş topladın.');}ui();save();return}
- let a=nearest(animals,58);if(a){say('Hayvanı avlamak için SALDIR butonunu kullan.');return}
- say('Yakında toplanacak kaynak yok. Ağaç, taş veya yemiş çalısı ara.');
+ let d=nearest(drops,66);
+ if(d){if(d.type==='wood')wood+=d.n;else if(d.type==='stone')stone+=d.n;else if(d.type==='berry')berries+=d.n;else if(d.type==='meat')meat+=d.n;drops.splice(drops.indexOf(d),1);say('Yerdeki eşyaları topladın.');ui();save();return}
+ let a=nearest(objects,62);
+ if(a&&a.type==='bush'){berries+=3;a.alive=false;say('Çalıdan 3 yemiş topladın.');ui();save();return}
+ say('Toplanacak eşya yok. Ağaç ve taşları SALDIR / KIR ile parçala.');
+}
+function attack(){
+ if(attackCooldown>0)return;attackCooldown=.38;
+ let o=nearest(objects,68);
+ if(o&&o.type==='tree'){if(!axe){say('Ağacı kırmak için önce taş balta üretmelisin.');return}o.hp=(o.hp||3)-1;if(o.hp<=0){o.alive=false;drops.push({type:'wood',n:5,x:o.x,y:o.y,alive:true});say('Ağaç kırıldı! Odun yere düştü. TOPLA ile al.')}else say('Ağaca vurdun.');return}
+ if(o&&o.type==='rock'){if(!pick){say('Taşı kırmak için önce taş kazma üretmelisin.');return}o.hp=(o.hp||4)-1;if(o.hp<=0){o.alive=false;drops.push({type:'stone',n:4,x:o.x,y:o.y,alive:true});say('Taş kırıldı! Taşlar yere düştü. TOPLA ile al.')}else say('Taşa vurdun.');return}
+ let z=nearest(zombies,bow&&arrows>0?210:70),a=nearest(animals,bow&&arrows>0?190:58),target=z||a;
+ if(bow&&arrows>0&&target){arrows--;target.hp=(target.hp||1)-2;say('Ok attın!');if(target.hp<=0){target.alive=false;if(target.type==='deer'||target.type==='rabbit')drops.push({type:'meat',n:target.type==='deer'?3:1,x:target.x,y:target.y,alive:true});}ui();save();return}
+ if(!target){say('Yakında kırılacak kaynak veya saldırılacak canlı yok.');return}
+ target.hp=(target.hp||1)-(sword?3:1);
+ if(target.hp<=0){target.alive=false;if(target.type==='deer'||target.type==='rabbit'){drops.push({type:'meat',n:target.type==='deer'?3:1,x:target.x,y:target.y,alive:true});say('Avladın! Et yere düştü. TOPLA ile al.')}else{say('Zombiyi yendin.')}ui();save()}
+ else say('Vurdun! Birkaç kez daha saldır.');
 }
 function eat(){if(berries>0){berries--;hunger=Math.min(100,hunger+24);say('Yemiş yedin.')}else if(meat>0){meat--;hunger=Math.min(100,hunger+42);health=Math.min(100,health+5);say('Pişmemiş et yedin.')}else say('Yiyeceğin yok! Yemiş çalısı veya hayvan ara.');ui();save()}
 function craft(k){
  if(k==='axe'&&!axe&&wood>=3&&stone>=2){wood-=3;stone-=2;axe=true;say('Taş balta üretildi!')}
  else if(k==='pick'&&!pick&&wood>=2&&stone>=3){wood-=2;stone-=3;pick=true;say('Taş kazma üretildi!')}
  else if(k==='sword'&&!sword&&wood>=2&&stone>=5){wood-=2;stone-=5;sword=true;say('Taş kılıç üretildi!')}
+ else if(k==='bow'&&!bow&&wood>=5){wood-=5;bow=true;say('Yay üretildi!')}
+ else if(k==='arrows'&&wood>=1&&stone>=1){wood-=1;stone-=1;arrows+=4;say('4 ok ürettin.')}
  else if(k==='plank'&&wood>=2){wood-=2;planks+=4;say('4 tahta ürettin.')}
  else if(k==='camp'&&wood>=8){wood-=8;buildings.push({type:'camp',x:player.x,y:player.y});say('Kamp kuruldu. Yakınında dinlenebilirsin.')}
  else if(k==='house'&&wood>=20&&stone>=8){wood-=20;stone-=8;buildings.push({type:'house',x:player.x,y:player.y});say('Küçük bir ev inşa ettin!')}
  else {say('Malzemelerin yetersiz veya bu eşya zaten sende.')}
  ui();save()
 }
-function openSheet(title,items){$('sheet').innerHTML=`<h3>${title}</h3><div class="small">Malzemelerin: 🪵 ${wood} · 🪨 ${stone} · 🪚 ${planks}</div><div class="grid">${items.map(it=>`<button data-act="${it[0]}">${it[1]}<br><span class="small">${it[2]}</span></button>`).join('')}</div><button id="closeSheet">Kapat</button>`;$('modal').style.display='flex';$('sheet').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>craft(b.dataset.act));$('closeSheet').onclick=closeSheet}
+function openSheet(title,items){$('sheet').innerHTML=`<h3>${title}</h3><div class="small">Malzemelerin: 🪵 ${wood} · 🪨 ${stone} · 🪚 ${planks} · 🏹 ${arrows}</div><div class="craftgrid">${Array.from({length:9},(_,i)=>`<button class="craftcell" data-cell="${i}">＋</button>`).join('')}</div><div class="small">3×3 üretim alanı: Tarif için malzemeyi seç, sonra aşağıdan üret.</div><div class="grid">${items.map(it=>`<button data-act="${it[0]}">${it[1]}<br><span class="small">${it[2]}</span></button>`).join('')}</div><button id="closeSheet">Kapat</button>`;$('modal').style.display='flex';$('sheet').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>craft(b.dataset.act));$('closeSheet').onclick=closeSheet}
 function closeSheet(){$('modal').style.display='none'}
 function attack(){
  if(attackCooldown>0)return;attackCooldown=.45;
@@ -111,17 +127,17 @@ function attack(){
  else say('Vurdun! Birkaç kez daha saldır.');
 }
 function buildMenu(){openSheet('İnşa ve üretim',[['camp','🏕 Kamp kur','8 odun'],['house','🏠 Küçük ev','20 odun + 8 taş'],['plank','🪚 Tahta üret','2 odun → 4 tahta']])}
-function craftMenu(){openSheet('Alet üretimi',[['axe','🪓 Taş balta','3 odun + 2 taş'],['pick','⛏ Taş kazma','2 odun + 3 taş'],['sword','⚔️ Taş kılıç','2 odun + 5 taş']])}
-function bagMenu(){openSheet('Sırt çantası',[[ 'plank','🪚 Tahta üret','2 odun → 4 tahta']])}
+function craftMenu(){openSheet('Minecraft tarzı üretim masası',[['plank','🪵 Tahta','2 odun → 4 tahta'],['axe','🪓 Taş balta','3 odun + 2 taş'],['pick','⛏ Taş kazma','2 odun + 3 taş'],['sword','⚔️ Taş kılıç','2 odun + 5 taş'],['bow','🏹 Yay','5 odun'],['arrows','➶ 4 ok','1 odun + 1 taş']])}
+function bagMenu(){openSheet('Envanter ve üretim',[[ 'plank','🪵 Tahta','2 odun → 4 tahta'],['axe','🪓 Taş balta','3 odun + 2 taş'],['pick','⛏ Taş kazma','2 odun + 3 taş'],['sword','⚔️ Taş kılıç','2 odun + 5 taş'],['bow','🏹 Yay','5 odun'],['arrows','➶ 4 ok','1 odun + 1 taş']])}
 function sleep(){let b=buildings.find(b=>dist(player,b)<65);if(!b){say('Dinlenmek için kampına veya evine yaklaş.');return}clock=0;day++;health=Math.min(100,health+25);hunger=Math.max(0,hunger-8);say(`Gün ${day}. Sabah oldu, biraz dinlendin.`);ui();save()}
 function save(){
- try{localStorage.setItem('ormanSaveV2',JSON.stringify({player,wood,stone,berries,meat,planks,health,hunger,axe,pick,sword,day,clock,objects,animals,buildings}))}catch(e){}
+ try{localStorage.setItem('ormanSaveV2',JSON.stringify({player,wood,stone,berries,meat,arrows,planks,health,hunger,axe,pick,sword,bow,day,clock,objects,animals,buildings,drops}))}catch(e){}
 }
 function load(){
- try{let s=JSON.parse(localStorage.getItem('ormanSaveV2'));if(!s)return false;Object.assign(player,s.player);for(let k of ['wood','stone','berries','meat','planks','health','hunger','axe','pick','sword','day','clock','objects','animals','buildings'])if(s[k]!==undefined)window[k]=s[k];return true}catch(e){return false}
+ try{let s=JSON.parse(localStorage.getItem('ormanSaveV2'));if(!s)return false;Object.assign(player,s.player);for(let k of ['wood','stone','berries','meat','arrows','planks','health','hunger','axe','pick','sword','bow','day','clock','objects','animals','buildings','drops'])if(s[k]!==undefined)window[k]=s[k];return true}catch(e){return false}
 }
 // assign loaded data safely
-function continueGame(){try{let s=JSON.parse(localStorage.getItem('ormanSaveV2'));if(!s){say('Henüz kayıt bulunamadı. Yeni oyun başlat.');return}Object.assign(player,s.player);wood=s.wood;stone=s.stone;berries=s.berries;meat=s.meat;planks=s.planks||0;health=s.health;hunger=s.hunger;axe=s.axe;pick=s.pick;sword=s.sword;day=s.day;clock=s.clock;objects=s.objects;animals=s.animals;buildings=s.buildings||[];makeDeco();started=true;dead=false;$('menu').style.display='none';say('Kaydın yüklendi. İyi oyunlar!');ui()}catch(e){say('Kayıt açılamadı. Yeni oyun başlat.');}}
+function continueGame(){try{let s=JSON.parse(localStorage.getItem('ormanSaveV2'));if(!s){say('Henüz kayıt bulunamadı. Yeni oyun başlat.');return}Object.assign(player,s.player);wood=s.wood;stone=s.stone;berries=s.berries;meat=s.meat;arrows=s.arrows||0;planks=s.planks||0;health=s.health;hunger=s.hunger;axe=s.axe;pick=s.pick;sword=s.sword;bow=!!s.bow;day=s.day;clock=s.clock;objects=s.objects;animals=s.animals;buildings=s.buildings||[];drops=s.drops||[];makeDeco();started=true;dead=false;$('menu').style.display='none';say('Kaydın yüklendi. İyi oyunlar!');ui()}catch(e){say('Kayıt açılamadı. Yeni oyun başlat.');}}
 function makeDeco(){deco=[];for(let i=0;i<600;i++)deco.push({x:rand(0,world.w),y:rand(0,world.h),r:rand(1,2.7)})}
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let joy={x:0,y:0,active:false,id:null};const stick=$('stick'),knob=$('knob');
@@ -133,7 +149,9 @@ $('pauseBtn').onclick=()=>{if(started&&!paused){paused=true;$('pause').style.dis
 $('newGame').onclick=reset;$('continueGame').onclick=continueGame;
 function draw(){
  let camX=Math.max(0,Math.min(world.w-W,player.x-W/2)),camY=Math.max(0,Math.min(world.h-H,player.y-H/2));
- ctx.fillStyle='#70aa58';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#668f4c';ctx.fillRect(0,0,W,H);
+ // soft grass patches
+ for(let i=0;i<55;i++){let gx=((i*173)%W),gy=((i*97)%H);ctx.fillStyle=i%2?'#78a95a55':'#416f3c44';ctx.beginPath();ctx.ellipse(gx,gy,24,11,.3,0,Math.PI*2);ctx.fill()}
  for(const d of deco){let x=d.x-camX,y=d.y-camY;if(x>-4&&x<W+4&&y>-4&&y<H+4){ctx.fillStyle='#5c984b';ctx.beginPath();ctx.arc(x,y,d.r,0,7);ctx.fill()}}
  // faint trails
  ctx.strokeStyle='#8ac07166';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,H*.65);ctx.bezierCurveTo(W*.3,H*.5,W*.6,H*.85,W,H*.45);ctx.stroke();
@@ -141,10 +159,11 @@ function draw(){
  if(o.type==='tree'){ctx.fillStyle='#70452b';ctx.fillRect(x-6,y+1,12,23);ctx.fillStyle='#245f35';ctx.beginPath();ctx.arc(x,y-8,23,0,7);ctx.fill();ctx.fillStyle='#347d3e';ctx.beginPath();ctx.arc(x-9,y-14,13,0,7);ctx.fill();ctx.fillStyle='#4b9146';ctx.beginPath();ctx.arc(x+9,y-17,11,0,7);ctx.fill()}
  else if(o.type==='rock'){ctx.fillStyle='#777f7a';ctx.beginPath();ctx.moveTo(x-15,y+8);ctx.lineTo(x-11,y-8);ctx.lineTo(x+1,y-15);ctx.lineTo(x+15,y-5);ctx.lineTo(x+12,y+10);ctx.closePath();ctx.fill();ctx.fillStyle='#aab1a8';ctx.beginPath();ctx.arc(x-4,y-6,4,0,7);ctx.fill()}
  else{ctx.fillStyle='#276d39';ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fill();for(let k=0;k<3;k++){ctx.fillStyle='#cf4051';ctx.beginPath();ctx.arc(x-6+k*6,y-3+(k%2)*7,3,0,7);ctx.fill()}}}
+ for(const d of drops){let x=d.x-camX,y=d.y-camY;if(x>-20&&x<W+20&&y>-20&&y<H+20){ctx.fillStyle=d.type==='wood'?'#b98245':d.type==='stone'?'#c2c8c4':d.type==='meat'?'#c65b55':'#d34b66';ctx.fillRect(x-6,y-6,12,12);ctx.strokeStyle='#fff8';ctx.strokeRect(x-6,y-6,12,12)}}
  for(const b of buildings){let x=b.x-camX,y=b.y-camY;if(b.type==='camp'){ctx.fillStyle='#71482d';ctx.beginPath();ctx.moveTo(x-23,y+15);ctx.lineTo(x,y-22);ctx.lineTo(x+23,y+15);ctx.closePath();ctx.fill();ctx.fillStyle='#d6b77b';ctx.fillRect(x-5,y+1,10,14)}else{ctx.fillStyle='#8d633d';ctx.fillRect(x-25,y-15,50,34);ctx.fillStyle='#573b2b';ctx.beginPath();ctx.moveTo(x-31,y-15);ctx.lineTo(x,y-39);ctx.lineTo(x+31,y-15);ctx.closePath();ctx.fill();ctx.fillStyle='#39271e';ctx.fillRect(x-7,y+1,14,18)}}
  for(const a of animals){if(!a.alive)continue;let x=a.x-camX,y=a.y-camY;if(x<-20||x>W+20||y<-20||y>H+20)continue;ctx.fillStyle=a.type==='deer'?'#b27b45':'#e0d4b8';ctx.beginPath();ctx.ellipse(x,y, a.type==='deer'?11:8,7,0,0,7);ctx.fill();ctx.fillStyle='#29231c';ctx.beginPath();ctx.arc(x+7,y-2,2,0,7);ctx.fill();if(a.type==='deer'){ctx.strokeStyle='#63472c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-3,y-5);ctx.lineTo(x-8,y-13);ctx.moveTo(x-8,y-13);ctx.lineTo(x-12,y-16);ctx.moveTo(x-8,y-13);ctx.lineTo(x-4,y-17);ctx.stroke()}}
  for(const z of zombies){if(!z.alive)continue;let x=z.x-camX,y=z.y-camY;if(x<-25||x>W+25||y<-25||y>H+25)continue;ctx.fillStyle='#3f8d59';ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();ctx.fillStyle='#d9e9b5';ctx.fillRect(x-6,y-4,3,3);ctx.fillRect(x+3,y-4,3,3);ctx.fillStyle='#24452d';ctx.fillRect(x-5,y+4,10,3)}
- let px=player.x-camX,py=player.y-camY;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(px,py+12,14,6,0,0,7);ctx.fill();ctx.fillStyle='#3158d8';ctx.beginPath();ctx.arc(px,py,12,0,7);ctx.fill();ctx.fillStyle='#f0c9a0';ctx.beginPath();ctx.arc(px,py-3,7,0,7);ctx.fill();ctx.fillStyle='#30241d';ctx.fillRect(px-7,py-10,14,4);
+ let px=player.x-camX,py=player.y-camY;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(px,py+12,14,6,0,0,7);ctx.fill();ctx.fillStyle='#3158d8';ctx.beginPath();ctx.arc(px,py,12,0,7);ctx.fill();ctx.strokeStyle='#172d70';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#6c91ff';ctx.fillRect(px-7,py+3,14,5);ctx.fillStyle='#f0c9a0';ctx.beginPath();ctx.arc(px,py-3,7,0,7);ctx.fill();ctx.fillStyle='#30241d';ctx.fillRect(px-7,py-10,14,4);
  // night tint
  if(isNight()){ctx.fillStyle='#07142c77';ctx.fillRect(0,0,W,H)}
  ctx.fillStyle='#17351dcc';ctx.fillRect(W-49,12,38,38);ctx.fillStyle='white';ctx.font='11px system-ui';ctx.fillText('N',W-35,25);ctx.fillText('▲',W-36,42);
@@ -167,5 +186,4 @@ function loop(now){let dt=Math.min((now-last)/1000,.05);last=now;
 makeWorld();ui();$('continueGame').style.display=localStorage.getItem('ormanSaveV2')?'block':'none';requestAnimationFrame(loop);
 })();
 </script>
-<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script>
 </body></html>
