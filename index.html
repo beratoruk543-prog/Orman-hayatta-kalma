@@ -13,17 +13,17 @@ canvas{display:block;width:100vw;height:100dvh;background:#70aa58}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 9px;font-size:12px;line-height:1.5;box-shadow:0 2px 8px #0003}
 #stats{min-width:132px}#inventory{max-width:61%;text-align:right}
 #message{position:fixed;top:84px;left:50%;transform:translateX(-50%);background:#14281eeF;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:12px;max-width:90%;text-align:center;pointer-events:none}
-#hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:148px;display:grid;grid-template-columns:repeat(9,minmax(29px,39px));gap:3px;padding:5px;background:#17291edb;border:2px solid #d8c49a;border-radius:10px;z-index:5;pointer-events:auto;box-shadow:0 3px 10px #0008}
-.slot{width:100%;aspect-ratio:1/1;min-height:34px;padding:1px;border:2px solid #8d7957;border-radius:6px;background:linear-gradient(145deg,#5a5a4b,#303c30);font-size:17px;position:relative;text-shadow:1px 2px #000;display:flex;align-items:center;justify-content:center}
+#hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;display:grid;grid-template-columns:repeat(9,minmax(29px,39px));gap:3px;padding:5px;background:#171d1bdc;border:2px solid #d5d8c9;border-radius:8px;z-index:5;pointer-events:auto;box-shadow:0 3px 10px #0008}
+.slot{width:100%;aspect-ratio:1/1;min-height:34px;padding:1px;border:2px solid #8c9589;border-radius:5px;background:linear-gradient(145deg,#59645b,#303b34);font-size:17px;position:relative;text-shadow:1px 2px #000;display:flex;align-items:center;justify-content:center}
 .slot.selected{border:3px solid #ffe58a;background:linear-gradient(145deg,#8b794b,#4d5936);transform:translateY(-4px)}
 .slot small{position:absolute;right:2px;bottom:0;font-size:9px;color:#fff}
-#controls{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#controls{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
 #stick{width:122px;height:122px;border-radius:50%;background:#14281e77;border:2px solid #ffffff88;position:relative;pointer-events:auto;touch-action:none;flex:none}
 #knob{position:absolute;width:50px;height:50px;border-radius:50%;background:#eee6d4dd;border:2px solid #334b32;left:34px;top:34px}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(61px,72px));gap:6px;pointer-events:auto}
-button{border:2px solid #d8c49a;border-radius:12px;background:linear-gradient(180deg,#527b45,#294b32);color:#fff;font-weight:850;font-size:11px;min-height:49px;padding:6px;touch-action:manipulation;box-shadow:0 3px 0 #172b1d,0 5px 9px #0005;text-shadow:1px 2px #152718}
+button{border:2px solid #d9d9c8;border-radius:15px;background:linear-gradient(180deg,#6c806b,#3e5948);color:#fff;font-weight:850;font-size:11px;min-height:49px;padding:6px;touch-action:manipulation;box-shadow:0 3px 0 #172b1d,0 5px 9px #0005;text-shadow:1px 2px #152718}
 button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:translateY(2px);box-shadow:0 1px 0 #172b1d}
-.actions{grid-template-columns:repeat(2,minmax(76px,92px));gap:8px}
+.actions{grid-template-columns:repeat(2,minmax(76px,92px));gap:8px;max-width:196px}
 #stick{background:radial-gradient(circle,#42684c99,#10251acc);border:3px solid #d8c49a;box-shadow:inset 0 0 12px #0008,0 3px 8px #0005}
 #knob{background:linear-gradient(145deg,#fff3d6,#b7a57f);border:3px solid #5c4b32;box-shadow:0 2px 5px #0007}
 #menu,#pause{position:fixed;inset:0;background:#09140ddc;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -39,6 +39,16 @@ button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:trans
 .small{opacity:.8;font-size:11px;line-height:1.4}.bar{height:7px;background:#512d2d;border-radius:9px;overflow:hidden;margin-top:3px}.fill{height:100%;background:#79c96b;width:100%}
 #topbuttons{position:fixed;right:8px;top:90px;display:flex;flex-direction:column;gap:5px}
 #topbuttons button{min-height:35px;padding:5px 9px}
+
+#shoot{background:linear-gradient(180deg,#9b7542,#63472b);border-color:#e8d3a2}
+@media(max-width:760px){
+ #hotbar{bottom:8px;grid-template-columns:repeat(9,minmax(27px,34px));gap:2px;padding:4px}
+ .slot{font-size:15px;min-height:30px}
+ #stick{width:108px;height:108px}
+ #knob{width:46px;height:46px;left:28px;top:28px}
+ .actions{grid-template-columns:repeat(2,minmax(66px,78px));gap:5px}
+ button{font-size:10px;min-height:43px}
+}
 </style>
 </head>
 <body>
@@ -55,7 +65,7 @@ button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:trans
  <div class="actions">
   <button id="gather">✋ TOPLA</button><button id="attack">⚔️ SALDIR / KIR</button>
   <button id="eat">🍎 YE</button><button id="craftBtn">🎒 ENVANTER / ÜRET</button>
-  <button id="build">🏠 İNŞA</button><button id="sleep">🌙 DİNLEN</button>
+  <button id="build">🏠 İNŞA</button><button id="sleep">🌙 DİNLEN</button><button id="shoot">🏹 ATEŞ ET</button>
  </div>
 </div>
 <div id="menu"><div class="card">
@@ -73,7 +83,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
 function resize(){W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const world={w:2600,h:2100},player={x:1300,y:1050,r:12,speed:175,dirX:1,dirY:0};
-let objects=[],animals=[],zombies=[],deco=[],buildings=[],drops=[],wood=0,stone=0,berries=0,meat=0,arrows=0,planks=0,health=100,hunger=100,axe=false,pick=false,sword=false,bow=false,day=1,clock=0,started=false,paused=false,dead=false,last=performance.now(),msgTimer=0,attackCooldown=0,spawnTimer=0,selectedSlot=0,moving=false;
+let objects=[],animals=[],zombies=[],deco=[],buildings=[],drops=[],arrowsFx=[],wood=0,stone=0,berries=0,meat=0,arrows=0,planks=0,health=100,hunger=100,axe=false,pick=false,sword=false,bow=false,day=1,clock=0,started=false,paused=false,dead=false,last=performance.now(),msgTimer=0,attackCooldown=0,spawnTimer=0,selectedSlot=0,moving=false;
 const hotItems=[['🪓','balta'],['⛏️','kazma'],['⚔️','kılıç'],['🏹','yay'],['🪵','odun'],['🪨','taş'],['🫐','yemiş'],['🥩','et'],['➶','ok']];
 function itemCount(i){return [axe?1:0,pick?1:0,sword?1:0,bow?1:0,wood,stone,berries,meat,arrows][i]}
 function renderHotbar(){const h=$('hotbar');if(h.children.length!==9){h.innerHTML=hotItems.map((it,i)=>`<button class="slot" data-slot="${i}" aria-label="${it[1]}">${it[0]}<small></small></button>`).join('');h.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{selectedSlot=+b.dataset.slot;renderHotbar();say(hotItems[selectedSlot][1]+' seçildi.');}));}h.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('selected',selectedSlot===i);b.querySelector('small').textContent=itemCount(i)||'';});}
@@ -98,6 +108,27 @@ function gather(){
  let a=nearest(objects,62);
  if(a&&a.type==='bush'){berries+=3;a.alive=false;say('Çalıdan 3 yemiş topladın.');ui();save();return}
  say('Toplanacak eşya yok. Ağaç ve taşları SALDIR / KIR ile parçala.');
+}
+function shootBow(){
+ if(attackCooldown>0)return;
+ if(!bow){say('Önce çantadan yay üretmelisin.');return}
+ if(arrows<=0){say('Okun kalmamış! Önce ok üret.');return}
+ if(selectedSlot!==3){say('Önce 4. slottan yayı seç.');return}
+ let z=nearest(zombies,260),a=nearest(animals,230),target=z||a;
+ if(!target){say('Ok atmak için menzilde hedef yok.');return}
+ attackCooldown=.55;
+ arrows--;
+ target.hp=(target.hp||1)-2;
+ // Brief visual projectile; the hit is resolved immediately for reliable touch controls.
+ const sx=player.x,sy=player.y,tx=target.x,ty=target.y;
+ arrowsFx.push({x:sx,y:sy,tx,ty,t:.18});
+ say('🏹 Okunu fırlattın!');
+ if(target.hp<=0){
+  target.alive=false;
+  if(target.type==='deer'||target.type==='rabbit')drops.push({type:'meat',n:target.type==='deer'?3:1,x:target.x,y:target.y,alive:true});
+  else if(target.type==='zombie')say('Zombiyi okla yendin!');
+ }
+ ui();save();
 }
 function attack(){
  if(attackCooldown>0)return;attackCooldown=.38;
@@ -152,7 +183,7 @@ let joy={x:0,y:0,active:false,id:null};const stick=$('stick'),knob=$('knob');
 function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),lim=38;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy.x=dx/lim;joy.y=dy/lim;knob.style.transform=`translate(${dx}px,${dy}px)`}
 stick.addEventListener('pointerdown',e=>{joy.active=true;joy.id=e.pointerId;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.id)joyMove(e)});
 function joyEnd(e){if(e.pointerId===joy.id){joy.active=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'}}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
-$('gather').onclick=gather;$('attack').onclick=attack;$('eat').onclick=eat;$('craftBtn').onclick=craftMenu;$('build').onclick=buildMenu;$('sleep').onclick=sleep;$('bagBtn').onclick=bagMenu;
+$('gather').onclick=gather;$('attack').onclick=attack;$('shoot').onclick=shootBow;$('eat').onclick=eat;$('craftBtn').onclick=craftMenu;$('build').onclick=buildMenu;$('sleep').onclick=sleep;$('bagBtn').onclick=bagMenu;
 $('pauseBtn').onclick=()=>{if(started&&!paused){paused=true;$('pause').style.display='flex'}};$('resume').onclick=()=>{paused=false;$('pause').style.display='none';last=performance.now()};$('saveExit').onclick=()=>{save();paused=false;started=false;$('pause').style.display='none';$('menu').style.display='flex'};
 $('newGame').onclick=reset;$('continueGame').onclick=continueGame;
 function draw(){
@@ -175,6 +206,13 @@ function draw(){
  ctx.lineCap='round';ctx.strokeStyle='#263d79';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(px-5,py+5);ctx.lineTo(px-7+walk,py+14);ctx.moveTo(px+5,py+5);ctx.lineTo(px+7-walk,py+14);ctx.stroke();ctx.strokeStyle='#e7bd91';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px-8,py-3);ctx.lineTo(px-13-walk*.6,py+5);ctx.moveTo(px+8,py-3);ctx.lineTo(px+13+walk*.6,py+5);ctx.stroke();
  ctx.fillStyle='#3158d8';ctx.beginPath();ctx.roundRect(px-8,py-5,16,17,5);ctx.fill();ctx.strokeStyle='#172d70';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#f0c9a0';ctx.beginPath();ctx.arc(px,py-11,8,0,7);ctx.fill();ctx.fillStyle='#30241d';ctx.beginPath();ctx.arc(px,py-14,8,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(px-8,py-14,4,5);ctx.fillStyle='#25201b';ctx.fillRect(px+2,py-11,2,2);
  const held=hotItems[selectedSlot][0];if(itemCount(selectedSlot)>0){ctx.save();ctx.translate(px+13,py+1);ctx.rotate(-.45);ctx.font='17px system-ui';ctx.fillStyle='#fff';ctx.fillText(held,-5,0);ctx.restore()}
+ // flying arrows
+ for(let i=arrowsFx.length-1;i>=0;i--){
+  const f=arrowsFx[i];f.t-=1/60;
+  const x=f.tx-camX,y=f.ty-camY;
+  ctx.save();ctx.strokeStyle='#f4e4b5';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-10,y-5);ctx.lineTo(x+7,y+4);ctx.stroke();ctx.restore();
+  if(f.t<=0)arrowsFx.splice(i,1);
+ }
  // night tint
  if(isNight()){ctx.fillStyle='#07142c77';ctx.fillRect(0,0,W,H)}
  ctx.fillStyle='#17351dcc';ctx.fillRect(W-49,12,38,38);ctx.fillStyle='white';ctx.font='11px system-ui';ctx.fillText('N',W-35,25);ctx.fillText('▲',W-36,42);
