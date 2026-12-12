@@ -1,0 +1,25 @@
+{
+  "name": "Orman Hayatta Kalma Plus",
+  "short_name": "Orman Survival",
+  "description": "Kaynak topla, üret, inşa et ve hayatta kal.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#193322",
+  "theme_color": "#193322",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
