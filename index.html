@@ -70,7 +70,7 @@ button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:trans
 <div id="menu"><div class="card">
  <h1>🌲 Orman Hayatta Kalma</h1>
  <p><b>Animasyonlu sürüm</b><br>Kaynak topla, alet üret, barınak kur, hayvanları avla ve geceleri zombilere karşı hayatta kal.</p>
- <p>Joystick: hareket · TOPLA: yerdeki kaynakları al · SALDIR / KIR: ağaç ve taşları parçala, yakındaki canlılara vur.<br>Gündüz kaynak topla, gece dikkatli ol!</p>
+ <p>Joystick: hareket · ⚔: saldır / ağaç kes / taş kır · ✋: yerdeki eşyaları topla.<br>Gündüz kaynak topla, gece dikkatli ol!</p>
  <button id="newGame">YENİ OYUN</button><button id="continueGame">KAYDI DEVAM ETTİR</button>
  <div class="small">Oyun ilerlemesi bu tarayıcıda otomatik kaydedilir.</div>
  </div></div>
@@ -191,8 +191,8 @@ let joy={x:0,y:0,active:false,id:null};const stick=$('stick'),knob=$('knob');
 function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),lim=38;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy.x=dx/lim;joy.y=dy/lim;knob.style.transform=`translate(${dx}px,${dy}px)`}
 stick.addEventListener('pointerdown',e=>{joy.active=true;joy.id=e.pointerId;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.id)joyMove(e)});
 function joyEnd(e){if(e.pointerId===joy.id){joy.active=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'}}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
-$('gather').onclick=gather;$('attack').onclick=attack;$('shoot').onclick=shootBow;$('bagBtn').onclick=bagMenu;
-$('pauseBtn').onclick=()=>{if(started&&!paused){paused=true;$('pause').style.display='flex'}};$('settingsBtn').onclick=settingsMenu;$('resume').onclick=()=>{paused=false;$('pause').style.display='none';last=performance.now()};$('saveExit').onclick=()=>{save();paused=false;started=false;$('pause').style.display='none';$('menu').style.display='flex'};
+$('gather').onclick=gather;$('attack').onclick=attack;$('bagBtn').onclick=bagMenu;
+$('pauseBtn').onclick=()=>{if(started&&!paused){paused=true;$('pause').style.display='flex'}};if($('settingsBtn'))$('settingsBtn').onclick=settingsMenu;$('resume').onclick=()=>{paused=false;$('pause').style.display='none';last=performance.now()};$('saveExit').onclick=()=>{save();paused=false;started=false;$('pause').style.display='none';$('menu').style.display='flex'};
 $('newGame').onclick=reset;$('continueGame').onclick=continueGame;
 function draw(){
  let camX=Math.max(0,Math.min(world.w-W,player.x-W/2)),camY=Math.max(0,Math.min(world.h-H,player.y-H/2));
