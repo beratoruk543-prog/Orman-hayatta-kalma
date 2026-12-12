@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#193322">
-<title>Orman Hayatta Kalma: Animasyonlu</title>
+<title>Forest Survival V5</title>
 <style>
 :root{--panel:#15291feF;--line:#ffffff40;--gold:#f1d77a}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182b20;color:#fff;font-family:system-ui,Arial;touch-action:none;user-select:none}
@@ -13,17 +13,17 @@ canvas{display:block;width:100vw;height:100dvh;background:#70aa58}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 9px;font-size:12px;line-height:1.5;box-shadow:0 2px 8px #0003}
 #stats{min-width:132px}#inventory{max-width:61%;text-align:right}
 #message{position:fixed;top:84px;left:50%;transform:translateX(-50%);background:#14281eeF;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:12px;max-width:90%;text-align:center;pointer-events:none}
-#hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;display:grid;grid-template-columns:repeat(9,minmax(29px,39px));gap:3px;padding:5px;background:#171d1bdc;border:2px solid #d5d8c9;border-radius:8px;z-index:5;pointer-events:auto;box-shadow:0 3px 10px #0008}
-.slot{width:100%;aspect-ratio:1/1;min-height:34px;padding:1px;border:2px solid #8c9589;border-radius:5px;background:linear-gradient(145deg,#59645b,#303b34);font-size:17px;position:relative;text-shadow:1px 2px #000;display:flex;align-items:center;justify-content:center}
+#hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(7px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(9,minmax(25px,34px));gap:2px;padding:3px;background:#171d1bdc;border:2px solid #d5d8c9;border-radius:8px;z-index:5;pointer-events:auto;box-shadow:0 3px 10px #0008}
+.slot{width:100%;aspect-ratio:1/1;min-height:28px;padding:1px;border:2px solid #8c9589;border-radius:5px;background:linear-gradient(145deg,#59645b,#303b34);font-size:15px;position:relative;text-shadow:1px 2px #000;display:flex;align-items:center;justify-content:center}
 .slot.selected{border:3px solid #ffe58a;background:linear-gradient(145deg,#8b794b,#4d5936);transform:translateY(-4px)}
 .slot small{position:absolute;right:2px;bottom:0;font-size:9px;color:#fff}
 #controls{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
 #stick{width:122px;height:122px;border-radius:50%;background:#14281e77;border:2px solid #ffffff88;position:relative;pointer-events:auto;touch-action:none;flex:none}
 #knob{position:absolute;width:50px;height:50px;border-radius:50%;background:#eee6d4dd;border:2px solid #334b32;left:34px;top:34px}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(61px,72px));gap:6px;pointer-events:auto}
-button{border:2px solid #d9d9c8;border-radius:15px;background:linear-gradient(180deg,#6c806b,#3e5948);color:#fff;font-weight:850;font-size:11px;min-height:49px;padding:6px;touch-action:manipulation;box-shadow:0 3px 0 #172b1d,0 5px 9px #0005;text-shadow:1px 2px #152718}
+button{border:2px solid #d9d9c8;border-radius:50%;background:linear-gradient(180deg,#6c806b,#3e5948);color:#fff;font-weight:850;font-size:22px;min-height:56px;padding:4px;touch-action:manipulation;box-shadow:0 3px 0 #172b1d,0 5px 9px #0005;text-shadow:1px 2px #152718}
 button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:translateY(2px);box-shadow:0 1px 0 #172b1d}
-.actions{grid-template-columns:repeat(2,minmax(76px,92px));gap:8px;max-width:196px}
+.actions{grid-template-columns:repeat(2,58px);gap:10px;max-width:126px}
 #stick{background:radial-gradient(circle,#42684c99,#10251acc);border:3px solid #d8c49a;box-shadow:inset 0 0 12px #0008,0 3px 8px #0005}
 #knob{background:linear-gradient(145deg,#fff3d6,#b7a57f);border:3px solid #5c4b32;box-shadow:0 2px 5px #0007}
 #menu,#pause{position:fixed;inset:0;background:#09140ddc;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -31,7 +31,7 @@ button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:trans
 .card h1{margin:0 0 7px;font-size:24px}.card p{font-size:13px;line-height:1.45;color:#e1eadc}
 .card button{width:100%;margin-top:7px;font-size:14px;min-height:43px}
 #modal{display:none;position:fixed;inset:0;background:#06100bc9;align-items:center;justify-content:center;padding:14px}
-.sheet{background:#203b2b;border:1px solid #ffffff66;border-radius:16px;padding:14px;width:min(94vw,390px);max-height:86dvh;overflow:auto}
+.sheet{background:#c6c6c6;color:#222;border:3px solid #555;border-radius:4px;padding:10px;width:min(96vw,520px);max-height:90dvh;overflow:auto;box-shadow:0 8px 30px #0009}.sheet h3{color:#222}.invgrid{display:grid;grid-template-columns:repeat(9,minmax(25px,1fr));gap:3px;margin:7px 0}.invslot{aspect-ratio:1/1;min-width:0;background:#8b8b8b;border:2px solid;border-color:#eee #555 #555 #eee;color:white;border-radius:2px;position:relative;font-size:clamp(14px,3.8vw,22px);display:flex;align-items:center;justify-content:center;text-shadow:1px 2px #333}.invslot small{position:absolute;right:2px;bottom:0;font-size:10px;color:white}.invslot.active{outline:2px solid #ffe56a;outline-offset:-3px;background:#aaa}.invlabel{font-size:11px;color:#333;margin-top:8px}.invrecipes{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}.invrecipes button{border-radius:3px;background:#777;color:white;border:2px solid;border-color:#eee #444 #444 #eee;font-size:12px;min-height:42px}
 .sheet h3{margin:0 0 8px}.sheet button{width:100%;margin:4px 0;text-align:left;padding:9px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .craftgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:9px auto;max-width:210px}
@@ -40,14 +40,14 @@ button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:trans
 #topbuttons{position:fixed;right:8px;top:90px;display:flex;flex-direction:column;gap:5px}
 #topbuttons button{min-height:35px;padding:5px 9px}
 
-#shoot{background:linear-gradient(180deg,#9b7542,#63472b);border-color:#e8d3a2}
+#controls button{width:var(--ctrl-size,56px);height:var(--ctrl-size,56px);min-height:var(--ctrl-size,56px);touch-action:none}#shoot{background:linear-gradient(180deg,#9b7542,#63472b);border-color:#e8d3a2}
 @media(max-width:760px){
- #hotbar{bottom:8px;grid-template-columns:repeat(9,minmax(27px,34px));gap:2px;padding:4px}
+ #hotbar{bottom:calc(5px + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(9,minmax(27px,34px));gap:2px;padding:4px}
  .slot{font-size:15px;min-height:30px}
  #stick{width:108px;height:108px}
  #knob{width:46px;height:46px;left:28px;top:28px}
- .actions{grid-template-columns:repeat(2,minmax(66px,78px));gap:5px}
- button{font-size:10px;min-height:43px}
+ .actions{grid-template-columns:repeat(2,54px);gap:8px}
+ button{font-size:20px;min-height:52px}
 }
 </style>
 </head>
@@ -63,9 +63,8 @@ button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:trans
 <div id="controls">
  <div id="stick"><div id="knob"></div></div>
  <div class="actions">
-  <button id="gather">✋ TOPLA</button><button id="attack">⚔️ SALDIR / KIR</button>
-  <button id="eat">🍎 YE</button><button id="craftBtn">🎒 ENVANTER / ÜRET</button>
-  <button id="build">🏠 İNŞA</button><button id="sleep">🌙 DİNLEN</button><button id="shoot">🏹 ATEŞ ET</button>
+  <button id="attack" aria-label="Kullan / saldır">⚔</button>
+  <button id="gather" aria-label="Topla / etkileşim">✋</button>
  </div>
 </div>
 <div id="menu"><div class="card">
@@ -75,7 +74,7 @@ button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:trans
  <button id="newGame">YENİ OYUN</button><button id="continueGame">KAYDI DEVAM ETTİR</button>
  <div class="small">Oyun ilerlemesi bu tarayıcıda otomatik kaydedilir.</div>
  </div></div>
-<div id="pause" style="display:none"><div class="card"><h1>⏸ Duraklatıldı</h1><p>Biraz dinlen. Hazır olunca devam et.</p><button id="resume">DEVAM ET</button><button id="saveExit">KAYDET VE ANA MENÜ</button></div></div>
+<div id="pause" style="display:none"><div class="card"><h1>⏸ Duraklatıldı</h1><p>Biraz dinlen. Hazır olunca devam et.</p><button id="resume">DEVAM ET</button><button id="settingsBtn">AYARLAR</button><button id="saveExit">KAYDET VE ANA MENÜ</button></div></div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
 <script>
 (()=>{
@@ -131,11 +130,12 @@ function shootBow(){
  ui();save();
 }
 function attack(){
- if(attackCooldown>0)return;attackCooldown=.38;
- let o=nearest(objects,68);
- if(o&&o.type==='tree'){if(!axe){say('Ağacı kırmak için önce taş balta üretmelisin.');return}if(selectedSlot!==0){say('Ağacı kırmak için hızlı slottan baltayı seç.');return}o.hp=(o.hp||3)-1;if(o.hp<=0){o.alive=false;drops.push({type:'wood',n:5,x:o.x,y:o.y,alive:true});say('Ağaç kırıldı! Odun yere düştü. TOPLA ile al.')}else say('Ağaca vurdun.');return}
- if(o&&o.type==='rock'){if(!pick){say('Taşı kırmak için önce taş kazma üretmelisin.');return}if(selectedSlot!==1){say('Taşı kırmak için hızlı slottan kazmayı seç.');return}o.hp=(o.hp||4)-1;if(o.hp<=0){o.alive=false;drops.push({type:'stone',n:4,x:o.x,y:o.y,alive:true});say('Taş kırıldı! Taşlar yere düştü. TOPLA ile al.')}else say('Taşa vurdun.');return}
- let usingBow=selectedSlot===3&&bow&&arrows>0;let z=nearest(zombies,usingBow?210:70),a=nearest(animals,usingBow?190:58),target=z||a;
+ if(selectedSlot===3&&bow&&arrows>0){shootBow();return}
+ if(attackCooldown>0)return;
+ let o=nearest(objects,76);
+ if(o&&o.type==='tree'){if(!axe){say('Ağacı kırmak için önce taş balta üretmelisin.');return}if(selectedSlot!==0){say('Ağacı kırmak için hızlı slottan baltayı seç.');return}attackCooldown=.38;o.hp=(o.hp||3)-1;if(o.hp<=0){o.alive=false;drops.push({type:'wood',n:5,x:o.x,y:o.y,alive:true});say('Ağaç kırıldı! Odun yere düştü. TOPLA ile al.')}else say('Ağaca vurdun.');return}
+ if(o&&o.type==='rock'){if(!pick){say('Taşı kırmak için önce taş kazma üretmelisin.');return}if(selectedSlot!==1){say('Taşı kırmak için hızlı slottan kazmayı seç.');return}attackCooldown=.38;o.hp=(o.hp||4)-1;if(o.hp<=0){o.alive=false;drops.push({type:'stone',n:4,x:o.x,y:o.y,alive:true});say('Taş kırıldı! Taşlar yere düştü. TOPLA ile al.')}else say('Taşa vurdun.');return}
+ attackCooldown=.38;let usingBow=selectedSlot===3&&bow&&arrows>0;let z=nearest(zombies,usingBow?210:70),a=nearest(animals,usingBow?190:58),target=z||a;
  if(usingBow&&target){arrows--;target.hp=(target.hp||1)-2;say('Ok attın!');if(target.hp<=0){target.alive=false;if(target.type==='deer'||target.type==='rabbit')drops.push({type:'meat',n:target.type==='deer'?3:1,x:target.x,y:target.y,alive:true});}ui();save();return}
  if(!target){say('Yakında kırılacak kaynak veya saldırılacak canlı yok.');return}
  target.hp=(target.hp||1)-(selectedSlot===2&&sword?3:1);
@@ -157,17 +157,25 @@ function craft(k){
 }
 function openSheet(title,items){$('sheet').innerHTML=`<h3>${title}</h3><div class="small">Malzemelerin: 🪵 ${wood} · 🪨 ${stone} · 🪚 ${planks} · 🏹 ${arrows}</div><div class="craftgrid">${Array.from({length:9},(_,i)=>`<button class="craftcell" data-cell="${i}">＋</button>`).join('')}</div><div class="small">3×3 üretim alanı: Tarif için malzemeyi seç, sonra aşağıdan üret.</div><div class="grid">${items.map(it=>`<button data-act="${it[0]}">${it[1]}<br><span class="small">${it[2]}</span></button>`).join('')}</div><button id="closeSheet">Kapat</button>`;$('modal').style.display='flex';$('sheet').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>craft(b.dataset.act));$('closeSheet').onclick=closeSheet}
 function closeSheet(){$('modal').style.display='none'}
-function attack(){
- if(attackCooldown>0)return;attackCooldown=.45;
- let z=nearest(zombies,62),a=nearest(animals,52),target=z||a;
- if(!target){say('Saldıracak bir şey yakında değil.');return}
- target.hp=(target.hp||1)-(sword?3:1);
- if(target.hp<=0){target.alive=false;if(target.type==='deer'||target.type==='rabbit'){meat+=target.type==='deer'?3:1;say('Avladın! Et topladın.')}else{stone+=1;say('Zombiyi yendin. 1 taş buldun.')}ui();save()}
- else say('Vurdun! Birkaç kez daha saldır.');
-}
 function buildMenu(){openSheet('İnşa ve üretim',[['camp','🏕 Kamp kur','8 odun'],['house','🏠 Küçük ev','20 odun + 8 taş'],['plank','🪚 Tahta üret','2 odun → 4 tahta']])}
 function craftMenu(){openSheet('Minecraft tarzı üretim masası',[['plank','🪵 Tahta','2 odun → 4 tahta'],['axe','🪓 Taş balta','3 odun + 2 taş'],['pick','⛏ Taş kazma','2 odun + 3 taş'],['sword','⚔️ Taş kılıç','2 odun + 5 taş'],['bow','🏹 Yay','5 odun'],['arrows','➶ 4 ok','1 odun + 1 taş']])}
-function bagMenu(){openSheet('Envanter ve üretim',[[ 'plank','🪵 Tahta','2 odun → 4 tahta'],['axe','🪓 Taş balta','3 odun + 2 taş'],['pick','⛏ Taş kazma','2 odun + 3 taş'],['sword','⚔️ Taş kılıç','2 odun + 5 taş'],['bow','🏹 Yay','5 odun'],['arrows','➶ 4 ok','1 odun + 1 taş']])}
+function bagMenu(){
+ const items=hotItems.map((it,i)=>({icon:it[0],name:it[1],count:itemCount(i),slot:i})).filter(x=>x.count>0);
+ const slots=Array.from({length:27},(_,i)=>items[i]||null);
+ $('sheet').innerHTML=`<h3>Envanter</h3><div class="invlabel">ÇANTA</div><div class="invgrid">${slots.map((it,i)=>`<button class="invslot" data-inv="${i}">${it?it.icon:''}<small>${it&&it.count>1?it.count:''}</small></button>`).join('')}</div><div class="invlabel">HIZLI ERİŞİM</div><div class="invgrid">${hotItems.map((it,i)=>`<button class="invslot ${selectedSlot===i?'active':''}" data-hot="${i}">${itemCount(i)>0?it[0]:''}<small>${itemCount(i)>1?itemCount(i):''}</small></button>`).join('')}</div><div class="invlabel">ÜRETİM</div><div class="invrecipes">${[['plank','🪵 Tahta','2 odun → 4 tahta'],['axe','🪓 Taş balta','3 odun + 2 taş'],['pick','⛏ Taş kazma','2 odun + 3 taş'],['sword','⚔ Taş kılıç','2 odun + 5 taş'],['bow','🏹 Yay','5 odun'],['arrows','➶ 4 ok','1 odun + 1 taş'],['camp','🏕 Kamp','8 odun'],['house','🏠 Ev','20 odun + 8 taş']].map(it=>`<button data-act="${it[0]}">${it[1]}<br><small>${it[2]}</small></button>`).join('')}</div><button id="closeSheet" style="border-radius:4px">Kapat</button>`;
+ $('modal').style.display='flex';
+ $('sheet').querySelectorAll('[data-hot]').forEach(b=>b.onclick=()=>{selectedSlot=+b.dataset.hot;renderHotbar();bagMenu()});
+ $('sheet').querySelectorAll('[data-inv]').forEach(b=>b.onclick=()=>{let it=items[+b.dataset.inv];if(it){selectedSlot=it.slot;renderHotbar();bagMenu()}});
+ $('sheet').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{craft(b.dataset.act);bagMenu()});
+ $('closeSheet').onclick=closeSheet;
+}
+function settingsMenu(){
+ $('sheet').innerHTML=`<h3>Ayarlar</h3><div class="invlabel">Kontrol boyutu</div><input id="ctrlSize" type="range" min="42" max="76" value="56" style="width:100%"><div class="invlabel">Butonları taşıma</div><p style="font-size:12px;color:#222">Buton boyutunu ayarlayıp kaydedebilirsin. Butonların serbest konumlandırılması sonraki geliştirmeye bırakıldı.</p><button id="saveSettings" style="border-radius:4px">AYARLARI KAYDET</button><button id="closeSheet" style="border-radius:4px">KAPAT</button>`;
+ $('modal').style.display='flex';
+ const size=localStorage.getItem('fsCtrlSize')||'56';$('ctrlSize').value=size;
+ $('saveSettings').onclick=()=>{localStorage.setItem('fsCtrlSize',$('ctrlSize').value);document.documentElement.style.setProperty('--ctrl-size',$('ctrlSize').value+'px');say('Ayarlar kaydedildi.');closeSheet()};
+ $('closeSheet').onclick=closeSheet;
+}
 function sleep(){let b=buildings.find(b=>dist(player,b)<65);if(!b){say('Dinlenmek için kampına veya evine yaklaş.');return}clock=0;day++;health=Math.min(100,health+25);hunger=Math.max(0,hunger-8);say(`Gün ${day}. Sabah oldu, biraz dinlendin.`);ui();save()}
 function save(){
  try{localStorage.setItem('ormanSaveV2',JSON.stringify({player,wood,stone,berries,meat,arrows,planks,health,hunger,axe,pick,sword,bow,day,clock,objects,animals,buildings,drops}))}catch(e){}
@@ -183,8 +191,8 @@ let joy={x:0,y:0,active:false,id:null};const stick=$('stick'),knob=$('knob');
 function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),lim=38;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy.x=dx/lim;joy.y=dy/lim;knob.style.transform=`translate(${dx}px,${dy}px)`}
 stick.addEventListener('pointerdown',e=>{joy.active=true;joy.id=e.pointerId;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.id)joyMove(e)});
 function joyEnd(e){if(e.pointerId===joy.id){joy.active=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'}}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
-$('gather').onclick=gather;$('attack').onclick=attack;$('shoot').onclick=shootBow;$('eat').onclick=eat;$('craftBtn').onclick=craftMenu;$('build').onclick=buildMenu;$('sleep').onclick=sleep;$('bagBtn').onclick=bagMenu;
-$('pauseBtn').onclick=()=>{if(started&&!paused){paused=true;$('pause').style.display='flex'}};$('resume').onclick=()=>{paused=false;$('pause').style.display='none';last=performance.now()};$('saveExit').onclick=()=>{save();paused=false;started=false;$('pause').style.display='none';$('menu').style.display='flex'};
+$('gather').onclick=gather;$('attack').onclick=attack;$('shoot').onclick=shootBow;$('bagBtn').onclick=bagMenu;
+$('pauseBtn').onclick=()=>{if(started&&!paused){paused=true;$('pause').style.display='flex'}};$('settingsBtn').onclick=settingsMenu;$('resume').onclick=()=>{paused=false;$('pause').style.display='none';last=performance.now()};$('saveExit').onclick=()=>{save();paused=false;started=false;$('pause').style.display='none';$('menu').style.display='flex'};
 $('newGame').onclick=reset;$('continueGame').onclick=continueGame;
 function draw(){
  let camX=Math.max(0,Math.min(world.w-W,player.x-W/2)),camY=Math.max(0,Math.min(world.h-H,player.y-H/2));
