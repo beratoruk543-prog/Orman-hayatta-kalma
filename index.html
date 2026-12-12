@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#193322">
-<title>Orman Hayatta Kalma: Genişletilmiş</title>
+<title>Orman Hayatta Kalma: Animasyonlu</title>
 <style>
 :root{--panel:#15291feF;--line:#ffffff40;--gold:#f1d77a}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182b20;color:#fff;font-family:system-ui,Arial;touch-action:none;user-select:none}
@@ -13,6 +13,10 @@ canvas{display:block;width:100vw;height:100dvh;background:#70aa58}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 9px;font-size:12px;line-height:1.5;box-shadow:0 2px 8px #0003}
 #stats{min-width:132px}#inventory{max-width:61%;text-align:right}
 #message{position:fixed;top:84px;left:50%;transform:translateX(-50%);background:#14281eeF;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:12px;max-width:90%;text-align:center;pointer-events:none}
+#hotbar{position:fixed;left:50%;transform:translateX(-50%);bottom:148px;display:grid;grid-template-columns:repeat(9,minmax(29px,39px));gap:3px;padding:5px;background:#17291edb;border:2px solid #d8c49a;border-radius:10px;z-index:5;pointer-events:auto;box-shadow:0 3px 10px #0008}
+.slot{width:100%;aspect-ratio:1/1;min-height:34px;padding:1px;border:2px solid #8d7957;border-radius:6px;background:linear-gradient(145deg,#5a5a4b,#303c30);font-size:17px;position:relative;text-shadow:1px 2px #000;display:flex;align-items:center;justify-content:center}
+.slot.selected{border:3px solid #ffe58a;background:linear-gradient(145deg,#8b794b,#4d5936);transform:translateY(-4px)}
+.slot small{position:absolute;right:2px;bottom:0;font-size:9px;color:#fff}
 #controls{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
 #stick{width:122px;height:122px;border-radius:50%;background:#14281e77;border:2px solid #ffffff88;position:relative;pointer-events:auto;touch-action:none;flex:none}
 #knob{position:absolute;width:50px;height:50px;border-radius:50%;background:#eee6d4dd;border:2px solid #334b32;left:34px;top:34px}
@@ -45,6 +49,7 @@ button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:trans
 </div>
 <div id="message">Ormanda hayatta kal! Kaynakların yanına git ve TOPLA'ya bas.</div>
 <div id="topbuttons"><button id="bagBtn">🎒 ÇANTA</button><button id="pauseBtn">Ⅱ DURAKLAT</button></div>
+<div id="hotbar" aria-label="Hızlı envanter"></div>
 <div id="controls">
  <div id="stick"><div id="knob"></div></div>
  <div class="actions">
@@ -55,7 +60,7 @@ button:active{background:linear-gradient(180deg,#8da95b,#42663b);transform:trans
 </div>
 <div id="menu"><div class="card">
  <h1>🌲 Orman Hayatta Kalma</h1>
- <p><b>Geliştirilmiş sürüm</b><br>Kaynak topla, alet üret, barınak kur, hayvanları avla ve geceleri zombilere karşı hayatta kal.</p>
+ <p><b>Animasyonlu sürüm</b><br>Kaynak topla, alet üret, barınak kur, hayvanları avla ve geceleri zombilere karşı hayatta kal.</p>
  <p>Joystick: hareket · TOPLA: yerdeki kaynakları al · SALDIR / KIR: ağaç ve taşları parçala, yakındaki canlılara vur.<br>Gündüz kaynak topla, gece dikkatli ol!</p>
  <button id="newGame">YENİ OYUN</button><button id="continueGame">KAYDI DEVAM ETTİR</button>
  <div class="small">Oyun ilerlemesi bu tarayıcıda otomatik kaydedilir.</div>
@@ -68,19 +73,22 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
 function resize(){W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
 const world={w:2600,h:2100},player={x:1300,y:1050,r:12,speed:175,dirX:1,dirY:0};
-let objects=[],animals=[],zombies=[],deco=[],buildings=[],drops=[],wood=0,stone=0,berries=0,meat=0,arrows=0,planks=0,health=100,hunger=100,axe=false,pick=false,sword=false,bow=false,day=1,clock=0,started=false,paused=false,dead=false,last=performance.now(),msgTimer=0,attackCooldown=0,spawnTimer=0;
+let objects=[],animals=[],zombies=[],deco=[],buildings=[],drops=[],wood=0,stone=0,berries=0,meat=0,arrows=0,planks=0,health=100,hunger=100,axe=false,pick=false,sword=false,bow=false,day=1,clock=0,started=false,paused=false,dead=false,last=performance.now(),msgTimer=0,attackCooldown=0,spawnTimer=0,selectedSlot=0,moving=false;
+const hotItems=[['🪓','balta'],['⛏️','kazma'],['⚔️','kılıç'],['🏹','yay'],['🪵','odun'],['🪨','taş'],['🫐','yemiş'],['🥩','et'],['➶','ok']];
+function itemCount(i){return [axe?1:0,pick?1:0,sword?1:0,bow?1:0,wood,stone,berries,meat,arrows][i]}
+function renderHotbar(){const h=$('hotbar');if(h.children.length!==9){h.innerHTML=hotItems.map((it,i)=>`<button class="slot" data-slot="${i}" aria-label="${it[1]}">${it[0]}<small></small></button>`).join('');h.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{selectedSlot=+b.dataset.slot;renderHotbar();say(hotItems[selectedSlot][1]+' seçildi.');}));}h.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('selected',selectedSlot===i);b.querySelector('small').textContent=itemCount(i)||'';});}
 const $=id=>document.getElementById(id),rand=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function say(s){$('message').textContent=s;msgTimer=3.1}
 function makeWorld(){
  objects=[];animals=[];zombies=[];deco=[];buildings=[];drops=[];
  for(let i=0;i<410;i++){let t=['tree','tree','tree','rock','bush'][Math.floor(Math.random()*5)];objects.push({type:t,x:rand(35,world.w-35),y:rand(35,world.h-35),alive:true})}
- for(let i=0;i<22;i++)animals.push({type:Math.random()<.55?'deer':'rabbit',x:rand(80,world.w-80),y:rand(80,world.h-80),alive:true,move:rand(0,6.2),speed:rand(25,55)});
+ for(let i=0;i<30;i++){let r=Math.random();animals.push({type:r<.34?'deer':r<.68?'rabbit':'sheep',x:rand(80,world.w-80),y:rand(80,world.h-80),alive:true,move:rand(0,6.2),speed:rand(25,55)});}
  for(let i=0;i<600;i++)deco.push({x:rand(0,world.w),y:rand(0,world.h),r:rand(1,2.7)});
 }
 function reset(){player.x=world.w/2;player.y=world.h/2;wood=stone=berries=meat=arrows=planks=0;health=hunger=100;axe=pick=sword=bow=false;drops=[];day=1;clock=0;dead=false;paused=false;buildings=[];makeWorld();started=true;$('menu').style.display='none';$('pause').style.display='none';say('Yeni macera başladı! Gündüz kaynak topla.');ui();save()}
 function ui(){
  $('stats').innerHTML=`❤️ ${Math.ceil(health)} <div class="bar"><div class="fill" style="width:${health}%"></div></div>🍗 ${Math.ceil(hunger)} <div class="bar"><div class="fill" style="width:${hunger}%"></div></div><span>📅 Gün ${day} · ${isNight()?'Gece':'Gündüz'}</span>`;
- $('inventory').innerHTML=`🪵 ${wood} · 🪨 ${stone}<br>🫐 ${berries} · 🥩 ${meat} · 🏹 ${arrows}<br>🪓 ${axe?'✓':'—'} ⛏ ${pick?'✓':'—'} 🏹 ${bow?'✓':'—'}`;
+ $('inventory').innerHTML=`🪵 ${wood} · 🪨 ${stone}<br>🫐 ${berries} · 🥩 ${meat} · 🏹 ${arrows}<br>🪓 ${axe?'✓':'—'} ⛏ ${pick?'✓':'—'} 🏹 ${bow?'✓':'—'}`;renderHotbar();
 }
 function isNight(){return clock%180>115}
 function nearest(list,range){let best=null,d=range;for(const o of list){if(!o.alive)continue;let n=dist(player,o);if(n<d){d=n;best=o}}return best}
@@ -94,12 +102,12 @@ function gather(){
 function attack(){
  if(attackCooldown>0)return;attackCooldown=.38;
  let o=nearest(objects,68);
- if(o&&o.type==='tree'){if(!axe){say('Ağacı kırmak için önce taş balta üretmelisin.');return}o.hp=(o.hp||3)-1;if(o.hp<=0){o.alive=false;drops.push({type:'wood',n:5,x:o.x,y:o.y,alive:true});say('Ağaç kırıldı! Odun yere düştü. TOPLA ile al.')}else say('Ağaca vurdun.');return}
- if(o&&o.type==='rock'){if(!pick){say('Taşı kırmak için önce taş kazma üretmelisin.');return}o.hp=(o.hp||4)-1;if(o.hp<=0){o.alive=false;drops.push({type:'stone',n:4,x:o.x,y:o.y,alive:true});say('Taş kırıldı! Taşlar yere düştü. TOPLA ile al.')}else say('Taşa vurdun.');return}
- let z=nearest(zombies,bow&&arrows>0?210:70),a=nearest(animals,bow&&arrows>0?190:58),target=z||a;
- if(bow&&arrows>0&&target){arrows--;target.hp=(target.hp||1)-2;say('Ok attın!');if(target.hp<=0){target.alive=false;if(target.type==='deer'||target.type==='rabbit')drops.push({type:'meat',n:target.type==='deer'?3:1,x:target.x,y:target.y,alive:true});}ui();save();return}
+ if(o&&o.type==='tree'){if(!axe){say('Ağacı kırmak için önce taş balta üretmelisin.');return}if(selectedSlot!==0){say('Ağacı kırmak için hızlı slottan baltayı seç.');return}o.hp=(o.hp||3)-1;if(o.hp<=0){o.alive=false;drops.push({type:'wood',n:5,x:o.x,y:o.y,alive:true});say('Ağaç kırıldı! Odun yere düştü. TOPLA ile al.')}else say('Ağaca vurdun.');return}
+ if(o&&o.type==='rock'){if(!pick){say('Taşı kırmak için önce taş kazma üretmelisin.');return}if(selectedSlot!==1){say('Taşı kırmak için hızlı slottan kazmayı seç.');return}o.hp=(o.hp||4)-1;if(o.hp<=0){o.alive=false;drops.push({type:'stone',n:4,x:o.x,y:o.y,alive:true});say('Taş kırıldı! Taşlar yere düştü. TOPLA ile al.')}else say('Taşa vurdun.');return}
+ let usingBow=selectedSlot===3&&bow&&arrows>0;let z=nearest(zombies,usingBow?210:70),a=nearest(animals,usingBow?190:58),target=z||a;
+ if(usingBow&&target){arrows--;target.hp=(target.hp||1)-2;say('Ok attın!');if(target.hp<=0){target.alive=false;if(target.type==='deer'||target.type==='rabbit')drops.push({type:'meat',n:target.type==='deer'?3:1,x:target.x,y:target.y,alive:true});}ui();save();return}
  if(!target){say('Yakında kırılacak kaynak veya saldırılacak canlı yok.');return}
- target.hp=(target.hp||1)-(sword?3:1);
+ target.hp=(target.hp||1)-(selectedSlot===2&&sword?3:1);
  if(target.hp<=0){target.alive=false;if(target.type==='deer'||target.type==='rabbit'){drops.push({type:'meat',n:target.type==='deer'?3:1,x:target.x,y:target.y,alive:true});say('Avladın! Et yere düştü. TOPLA ile al.')}else{say('Zombiyi yendin.')}ui();save()}
  else say('Vurdun! Birkaç kez daha saldır.');
 }
@@ -139,7 +147,7 @@ function load(){
 // assign loaded data safely
 function continueGame(){try{let s=JSON.parse(localStorage.getItem('ormanSaveV2'));if(!s){say('Henüz kayıt bulunamadı. Yeni oyun başlat.');return}Object.assign(player,s.player);wood=s.wood;stone=s.stone;berries=s.berries;meat=s.meat;arrows=s.arrows||0;planks=s.planks||0;health=s.health;hunger=s.hunger;axe=s.axe;pick=s.pick;sword=s.sword;bow=!!s.bow;day=s.day;clock=s.clock;objects=s.objects;animals=s.animals;buildings=s.buildings||[];drops=s.drops||[];makeDeco();started=true;dead=false;$('menu').style.display='none';say('Kaydın yüklendi. İyi oyunlar!');ui()}catch(e){say('Kayıt açılamadı. Yeni oyun başlat.');}}
 function makeDeco(){deco=[];for(let i=0;i<600;i++)deco.push({x:rand(0,world.w),y:rand(0,world.h),r:rand(1,2.7)})}
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('keydown',e=>{if(e.key>='1'&&e.key<='9'){selectedSlot=Number(e.key)-1;renderHotbar()}});
 let joy={x:0,y:0,active:false,id:null};const stick=$('stick'),knob=$('knob');
 function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=Math.hypot(dx,dy),lim=38;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy.x=dx/lim;joy.y=dy/lim;knob.style.transform=`translate(${dx}px,${dy}px)`}
 stick.addEventListener('pointerdown',e=>{joy.active=true;joy.id=e.pointerId;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(joy.active&&e.pointerId===joy.id)joyMove(e)});
@@ -161,16 +169,19 @@ function draw(){
  else{ctx.fillStyle='#276d39';ctx.beginPath();ctx.arc(x,y,15,0,7);ctx.fill();for(let k=0;k<3;k++){ctx.fillStyle='#cf4051';ctx.beginPath();ctx.arc(x-6+k*6,y-3+(k%2)*7,3,0,7);ctx.fill()}}}
  for(const d of drops){let x=d.x-camX,y=d.y-camY;if(x>-20&&x<W+20&&y>-20&&y<H+20){ctx.fillStyle=d.type==='wood'?'#b98245':d.type==='stone'?'#c2c8c4':d.type==='meat'?'#c65b55':'#d34b66';ctx.fillRect(x-6,y-6,12,12);ctx.strokeStyle='#fff8';ctx.strokeRect(x-6,y-6,12,12)}}
  for(const b of buildings){let x=b.x-camX,y=b.y-camY;if(b.type==='camp'){ctx.fillStyle='#71482d';ctx.beginPath();ctx.moveTo(x-23,y+15);ctx.lineTo(x,y-22);ctx.lineTo(x+23,y+15);ctx.closePath();ctx.fill();ctx.fillStyle='#d6b77b';ctx.fillRect(x-5,y+1,10,14)}else{ctx.fillStyle='#8d633d';ctx.fillRect(x-25,y-15,50,34);ctx.fillStyle='#573b2b';ctx.beginPath();ctx.moveTo(x-31,y-15);ctx.lineTo(x,y-39);ctx.lineTo(x+31,y-15);ctx.closePath();ctx.fill();ctx.fillStyle='#39271e';ctx.fillRect(x-7,y+1,14,18)}}
- for(const a of animals){if(!a.alive)continue;let x=a.x-camX,y=a.y-camY;if(x<-20||x>W+20||y<-20||y>H+20)continue;ctx.fillStyle=a.type==='deer'?'#b27b45':'#e0d4b8';ctx.beginPath();ctx.ellipse(x,y, a.type==='deer'?11:8,7,0,0,7);ctx.fill();ctx.fillStyle='#29231c';ctx.beginPath();ctx.arc(x+7,y-2,2,0,7);ctx.fill();if(a.type==='deer'){ctx.strokeStyle='#63472c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-3,y-5);ctx.lineTo(x-8,y-13);ctx.moveTo(x-8,y-13);ctx.lineTo(x-12,y-16);ctx.moveTo(x-8,y-13);ctx.lineTo(x-4,y-17);ctx.stroke()}}
+ for(const a of animals){if(!a.alive)continue;let x=a.x-camX,y=a.y-camY;if(x<-24||x>W+24||y<-24||y>H+24)continue;let t=performance.now()/115+(a.x+a.y)*.03,step=Math.sin(t)*3;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(x,y+9,a.type==='deer'?12:10,4,0,0,7);ctx.fill();if(a.type==='sheep'){ctx.fillStyle='#f4eee0';for(let k=0;k<7;k++){let ang=k*Math.PI*2/7;ctx.beginPath();ctx.arc(x+Math.cos(ang)*6,y-1+Math.sin(ang)*5,5,0,7);ctx.fill()}ctx.fillStyle='#51443c';ctx.beginPath();ctx.ellipse(x+9,y-2,5,4,0,0,7);ctx.fill();ctx.fillStyle='#211b18';ctx.fillRect(x+10,y-3,1.5,1.5)}else{ctx.fillStyle=a.type==='deer'?'#b27b45':'#e0d4b8';ctx.beginPath();ctx.ellipse(x,y,a.type==='deer'?11:8,7,0,0,7);ctx.fill();ctx.fillRect(x-6,y+4,3,5+step);ctx.fillRect(x+3,y+4,3,5-step);ctx.fillStyle='#29231c';ctx.beginPath();ctx.arc(x+7,y-2,2,0,7);ctx.fill();if(a.type==='deer'){ctx.strokeStyle='#63472c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-3,y-5);ctx.lineTo(x-8,y-13);ctx.moveTo(x-8,y-13);ctx.lineTo(x-12,y-16);ctx.moveTo(x-8,y-13);ctx.lineTo(x-4,y-17);ctx.stroke()}}}
  for(const z of zombies){if(!z.alive)continue;let x=z.x-camX,y=z.y-camY;if(x<-25||x>W+25||y<-25||y>H+25)continue;ctx.fillStyle='#3f8d59';ctx.beginPath();ctx.arc(x,y,12,0,7);ctx.fill();ctx.fillStyle='#d9e9b5';ctx.fillRect(x-6,y-4,3,3);ctx.fillRect(x+3,y-4,3,3);ctx.fillStyle='#24452d';ctx.fillRect(x-5,y+4,10,3)}
- let px=player.x-camX,py=player.y-camY;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(px,py+12,14,6,0,0,7);ctx.fill();ctx.fillStyle='#3158d8';ctx.beginPath();ctx.arc(px,py,12,0,7);ctx.fill();ctx.strokeStyle='#172d70';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#6c91ff';ctx.fillRect(px-7,py+3,14,5);ctx.fillStyle='#f0c9a0';ctx.beginPath();ctx.arc(px,py-3,7,0,7);ctx.fill();ctx.fillStyle='#30241d';ctx.fillRect(px-7,py-10,14,4);
+ let px=player.x-camX,py=player.y-camY,anim=performance.now()/105,walk=moving?Math.sin(anim)*5:0;ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(px,py+17,15,6,0,0,7);ctx.fill();
+ ctx.lineCap='round';ctx.strokeStyle='#263d79';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(px-5,py+5);ctx.lineTo(px-7+walk,py+14);ctx.moveTo(px+5,py+5);ctx.lineTo(px+7-walk,py+14);ctx.stroke();ctx.strokeStyle='#e7bd91';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(px-8,py-3);ctx.lineTo(px-13-walk*.6,py+5);ctx.moveTo(px+8,py-3);ctx.lineTo(px+13+walk*.6,py+5);ctx.stroke();
+ ctx.fillStyle='#3158d8';ctx.beginPath();ctx.roundRect(px-8,py-5,16,17,5);ctx.fill();ctx.strokeStyle='#172d70';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='#f0c9a0';ctx.beginPath();ctx.arc(px,py-11,8,0,7);ctx.fill();ctx.fillStyle='#30241d';ctx.beginPath();ctx.arc(px,py-14,8,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(px-8,py-14,4,5);ctx.fillStyle='#25201b';ctx.fillRect(px+2,py-11,2,2);
+ const held=hotItems[selectedSlot][0];if(itemCount(selectedSlot)>0){ctx.save();ctx.translate(px+13,py+1);ctx.rotate(-.45);ctx.font='17px system-ui';ctx.fillStyle='#fff';ctx.fillText(held,-5,0);ctx.restore()}
  // night tint
  if(isNight()){ctx.fillStyle='#07142c77';ctx.fillRect(0,0,W,H)}
  ctx.fillStyle='#17351dcc';ctx.fillRect(W-49,12,38,38);ctx.fillStyle='white';ctx.font='11px system-ui';ctx.fillText('N',W-35,25);ctx.fillText('▲',W-36,42);
 }
 function loop(now){let dt=Math.min((now-last)/1000,.05);last=now;
  if(started&&!paused&&!dead){
- let x=joy.x+(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0),y=joy.y+(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0),m=Math.hypot(x,y);if(m>1){x/=m;y/=m}if(m>.05){player.dirX=x;player.dirY=y}
+ let x=joy.x+(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0),y=joy.y+(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0),m=Math.hypot(x,y);if(m>1){x/=m;y/=m}moving=m>.05;if(m>.05){player.dirX=x;player.dirY=y}
  player.x=Math.max(15,Math.min(world.w-15,player.x+x*player.speed*dt));player.y=Math.max(15,Math.min(world.h-15,player.y+y*player.speed*dt));
  clock+=dt;hunger=Math.max(0,hunger-dt*.22);if(hunger<=0)health=Math.max(0,health-dt*1.6);
  attackCooldown=Math.max(0,attackCooldown-dt);
@@ -183,7 +194,7 @@ function loop(now){let dt=Math.min((now-last)/1000,.05);last=now;
  if(Math.floor(now/5000)!==Math.floor((now-dt*1000)/5000))save();
  }
  draw();requestAnimationFrame(loop)}
-makeWorld();ui();$('continueGame').style.display=localStorage.getItem('ormanSaveV2')?'block':'none';requestAnimationFrame(loop);
+makeWorld();ui();renderHotbar();$('continueGame').style.display=localStorage.getItem('ormanSaveV2')?'block':'none';requestAnimationFrame(loop);
 })();
 </script>
 </body></html>
